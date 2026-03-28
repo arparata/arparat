@@ -1,0 +1,61 @@
+ลำดับ,มิติ,ชื่อ KPI,คำอธิบาย KPI (สำหรับ CEO),การแปลผลของ KPI,วิธีการคำนวณ,ข้อมูลที่ใช้
+1.1,ยอดขายรวม,Total Revenue,รายได้รวมทั้งหมดจากการขายในช่วงเวลาที่กำหนด,ตัวเลขหลักแสนบาท ยิ่งสูงยิ่งดี,SUM(net_sales_thb),net_sales_thb
+1.2,ยอดขายรวม,Average Order Value (AOV),มูลค่าเฉลี่ยต่อคำสั่งซื้อ,สูงขึ้น = ลูกค้าซื้อมากขึ้น/ราคาสูงขึ้น,SUM(net_sales_thb) / COUNT(DISTINCT order_id),net_sales_thb, order_id
+1.3,ยอดขายรวม,Total Orders,จำนวนคำสั่งซื้อทั้งหมด,จำนวนเพิ่มขึ้น = ปริมาณงานเพิ่ม,COUNT(DISTINCT order_id),order_id
+1.4,ยอดขายรวม,Items per Order,จำนวนรายการเฉลี่ยต่อคำสั่งซื้อ,สูงขึ้น = ลูกค้าซื้อหลายชิ้น,SUM(qty) / COUNT(DISTINCT order_id),qty, order_id
+1.5,ยอดขายรวม,Revenue Growth Rate,อัตราการเติบโตของยอดขาย,เปอร์เซ็นต์เพิ่มขึ้น vs ช่วงก่อน,(ยอดขายปัจจุบัน - ยอดขายก่อน) / ยอดขายก่อน × 100,net_sales_thb, order_date
+2.1,Productivity,Orders per Hour,จำนวนคำสั่งซื้อต่อชั่วโมง,วัดประสิทธิภาพการทำงานแต่ละชั่วโมง,COUNT(order_id) / COUNT(DISTINCT hour),order_id, hour
+2.2,Productivity,Peak Hour Revenue,ยอดขายในชั่วโมงที่มียอดขายสูงสุด,ระบุชั่วโมงทำเงินสูงสุด,MAX(SUM(net_sales_thb) GROUP BY hour),net_sales_thb, hour
+2.3,Productivity,Peak vs Off-Peak Ratio,อัตราส่วนยอดขาย Peak vs ปกติ,วัดการกระจายงาน,ยอดขาย Peak / ยอดขาย Off-Peak,net_sales_thb, time_slot
+2.4,Productivity,Morning Peak Performance,ยอดขายช่วงเช้า (Morning Peak),ช่วงเช้าสำคัญต่อยอดขาย,SUM(net_sales_thb) WHERE time_slot='Morning Peak',net_sales_thb, time_slot
+2.5,Productivity,Afternoon Peak Performance,ยอดขายช่วงบ่าย (Afternoon Peak),ช่วงบ่ายมีศักยภาพเท่าไหร่,SUM(net_sales_thb) WHERE time_slot='Afternoon Peak',net_sales_thb, time_slot
+2.6,Productivity,Add-on Attachment Rate,อัตราการซื้อแบบเพิ่มเติม,วัดโอกาสขายเพิ่ม,COUNT(add_on != 'None') / COUNT(order_id) × 100,add_on, order_id
+2.7,Productivity,Most Popular Add-on,รายการเพิ่มที่นิยมที่สุด,วางแผนจัดโปรโมชัน,COUNT(add_on) GROUP BY add_on,add_on
+3.1,ผลิตภัณฑ์,Category Revenue Share,สัดส่วนยอดขายตามหมวดหมู่,หมวดไหนขายดีสุด,SUM(net_sales_thb) GROUP BY category,net_sales_thb, category
+3.2,ผลิตภัณฑ์,Category Order Count,จำนวนคำสั่งซื้อตามหมวดหมู่,หมวดไหนมีคำสั่งซื้อมากที่สุด,COUNT(order_id) GROUP BY category,order_id, category
+3.3,ผลิตภัณฑ์,Top Selling Items,รายการขายดี Top 10,วางแผนสินค้า/โปรโมชัน,SUM(qty) GROUP BY menu_item,menu_item, qty
+3.4,ผลิตภัณฑ์,Hot vs Iced Ratio,อัตราส่วนร้อน/เย็น,ปรับสต๊อกวัตถุดิบ,COUNT(hot_iced='Hot') / COUNT(hot_iced='Iced'),hot_iced
+3.5,ผลิตภัณฑ์,Hot Beverage Share,สัดส่วนเครื่องดื่มร้อน,ฤดูหนาวขายดี,COUNT(hot_iced='Hot') / COUNT(hot_iced) × 100,hot_iced
+3.6,ผลิตภัณฑ์,Iced Beverage Share,สัดส่วนเครื่องดื่มเย็น,ฤดูร้อนขายดี,COUNT(hot_iced='Iced') / COUNT(hot_iced) × 100,hot_iced
+3.7,ผลิตภัณฑ์,Size Mix,สัดส่วนขายตามขนาด,ขนาดไหนขายดีสุด,COUNT(size) GROUP BY size,size
+3.8,ผลิตภัณฑ์,Large Size Ratio,สัดส่วนขนาด Large,ลูกค้าเลือกขนาดใหญ่มากน้อยแค่ไหน,COUNT(size='L') / COUNT(size) × 100,size
+3.9,ผลิตภัณฑ์,Premium Product Ratio,สัดส่วนสินค้าระดับพรีเมียม,วัดความสามารถในการขายของแพง,COUNT(price > 100) / Total × 100,unit_price_thb
+3.10,ผลิตภัณฑ์,Average Price per Item,ราคาเฉลี่ยต่อรายการ,ระดับราคาโดยเฉลี่ย,SUM(unit_price_thb) / SUM(qty),unit_price_thb, qty
+4.1,ช่องทางการขาย,Channel Revenue Mix,สัดส่วนยอดขายตามช่องทาง,ช่องทางไหนทำเงินดีสุด,SUM(net_sales_thb) GROUP BY channel,net_sales_thb, channel
+4.2,ช่องทางการขาย,Channel Order Count,จำนวนคำสั่งซื้อตามช่องทาง,ช่องทางไหนมีปริมาณมากสุด,COUNT(order_id) GROUP BY channel,order_id, channel
+4.3,ช่องทางการขาย,Walk-in vs Delivery Ratio,อัตราส่วนลูกค้า Walk-in vs Delivery,วางแผนพื้นที่/จัดส่ง,COUNT(Walk-in) / COUNT(Delivery),channel
+4.4,ช่องทางการขาย,Walk-in Revenue,ยอดขายจากลูกค้า Walk-in,ลูกค้าในร้าน,SUM(net_sales_thb) WHERE channel='Walk-in',net_sales_thb, channel
+4.5,ช่องทางการขาย,Delivery Revenue,ยอดขายจาก Delivery ทั้งหมด,วัดการเติบโต Delivery,SUM(net_sales_thb) WHERE channel LIKE '%Delivery%',net_sales_thb, channel
+4.6,ช่องทางการขาย,Grab/Delivery Revenue,ยอดขายจาก Grab,แพลตฟอร์ม Grab,SUM(net_sales_thb) WHERE channel='Grab/Delivery',net_sales_thb, channel
+4.7,ช่องทางการขาย,Line Man/Delivery Revenue,ยอดขายจาก Line Man,แพลตฟอร์ม Line Man,SUM(net_sales_thb) WHERE channel='Line Man/Delivery',net_sales_thb, channel
+4.8,ช่องทางการขาย,Average Order Value by Channel,AOV ตามช่องทาง,ช่องทางไหนมี AOV สูงสุด,AVG(net_sales_thb) GROUP BY channel,net_sales_thb, channel
+5.1,การชำระเงิน,Payment Method Mix,สัดส่วนตามวิธีชำระเงิน,วิธีไหนนิยมใช้,COUNT(payment_method) GROUP BY payment_method,payment_method
+5.2,การชำระเงิน,QR/PromptPay Usage Rate,อัตราการใช้ QR Code,วิธีชำระเงินยอดนิยม,COUNT(QR/PromptPay) / COUNT(order_id) × 100,payment_method
+5.3,การชำระเงิน,Cash vs Digital Ratio,อัตราส่วนเงินสด vs ดิจิทัล,วางแผนการจัดการเงินสด,COUNT(Cash) / COUNT(Digital),payment_method
+5.4,การชำระเงิน,Card Usage Rate,อัตราการใช้บัตร,ลูกค้ากลุ่มไหนใช้บัตร,COUNT(Card) / COUNT(order_id) × 100,payment_method
+5.5,การชำระเงิน,Average Order Value by Payment,AOV ตามวิธีชำระเงิน,วิธีไหนมียอดสูงสุด,AVG(net_sales_thb) GROUP BY payment_method,net_sales_thb, payment_method
+6.1,ลูกค้า,New vs Returning Ratio,อัตราส่วนลูกค้าใหม่/เก่า,วัดการรักษาลูกค้า,COUNT(New) / COUNT(Returning),customer_type
+6.2,ลูกค้า,New Customer Count,จำนวนลูกค้าใหม่,การขยายฐานลูกค้า,COUNT(customer_type='New'),customer_type
+6.3,ลูกค้า,Returning Customer Count,จำนวนลูกค้าประจำ,ความภักดีลูกค้า,COUNT(customer_type='Returning'),customer_type
+6.4,ลูกค้า,Customer Retention Rate,อัตราการกลับมาของลูกค้า,ยิ่งสูงยิ่งดี,COUNT(Returning) / (COUNT(New) + COUNT(Returning)) × 100,customer_type
+6.5,ลูกค้า,New Customer Revenue,ยอดขายจากลูกค้าใหม่,วัดการขยายฐานลูกค้า,SUM(net_sales_thb) WHERE customer_type='New',net_sales_thb, customer_type
+6.6,ลูกค้า,Returning Customer Revenue,ยอดขายจากลูกค้าประจำ,วัดความภักดีลูกค้า,SUM(net_sales_thb) WHERE customer_type='Returning',net_sales_thb, customer_type
+6.7,ลูกค้า,Average Order Value by Customer Type,AOV ตามประเภทลูกค้า,ลูกค้าเก่าซื้อมากกว่าไหม,AVG(net_sales_thb) GROUP BY customer_type,net_sales_thb, customer_type
+6.8,ลูกค้า,First Time Buyers,ลูกค้าซื้อครั้งแรก,วัดการดึงดูดลูกค้าใหม่,COUNT(customer_type='New'),customer_type
+7.1,โปรโมชัน,Promo Redemption Rate,อัตราการใช้โปรโมชัน,วัดความน่าสนใจของโปรโมชัน,SUM(promo_flag) / COUNT(order_id) × 100,promo_flag, order_id
+7.2,โปรโมชัน,Total Discount Amount,มูลค่าส่วนลดรวม,ต้นทุนโปรโมชันทั้งหมด,SUM(discount_thb),discount_thb
+7.3,โปรโมชัน,Average Discount per Order,ส่วนลดเฉลี่ยต่อคำสั่งซื้อ,โปรโมชันลดมากน้อยแค่ไหน,SUM(discount_thb) / COUNT(promo_flag=1),discount_thb, promo_flag
+7.4,โปรโมชัน,Discount Impact,ผลกระทบจากส่วนลด,วัดว่าลดแล้วคุ้มไหม,SUM(discount_thb) / SUM(net_sales_thb) × 100,discount_thb, net_sales_thb
+7.5,โปรโมชัน,Promo Order AOV,AOV ของคำสั่งซื้อที่ใช้โปรโมชัน,โปรโมชันกระตุ้นยอดได้ไหม,AVG(net_sales_thb) WHERE promo_flag=1,net_sales_thb, promo_flag
+7.6,โปรโมชัน,Non-Promo Order AOV,AOV ของคำสั่งซื้อที่ไม่ใช้โปรโมชัน,เปรียบเทียบกับใช้โปรโมชัน,AVG(net_sales_thb) WHERE promo_flag=0,net_sales_thb, promo_flag
+7.7,โปรโมชัน,Promo Lift,ส่วนต่าง AOV จากโปรโมชัน,โปรโมชันช่วยเพิ่ม AOV หรือไม่,(Promo AOV - Non-Promo AOV) / Non-Promo AOV × 100,net_sales_thb, promo_flag
+8.1,เวลา,Day of Week Performance,ยอดขายตามวันในสัปดาห์,วันไหนขายดีสุด,SUM(net_sales_thb) GROUP BY day_of_week,net_sales_thb, day_of_week
+8.2,เวลา,Day of Week Order Count,จำนวนคำสั่งซื้อตามวัน,วันไหนมีคำสั่งซื้อมากสุด,COUNT(order_id) GROUP BY day_of_week,order_id, day_of_week
+8.3,เวลา,Best Selling Day,วันที่ขายดีที่สุด,วันทำเงินสูงสุด,MAX(SUM(net_sales_thb) GROUP BY day_of_week),net_sales_thb, day_of_week
+8.4,เวลา,Weekend vs Weekday Ratio,อัตราส่วนวันหยุด/วันธรรมดา,วางแผนจำนวนพนักงาน,ยอดขาย Weekend / ยอดขาย Weekday,net_sales_thb, day_of_week
+8.5,เวลา,Weekend Revenue,ยอดขายวันหยุด (Sat-Sun),วันหยุดทำเงินดีไหม,SUM(net_sales_thb) WHERE day_of_week IN ('Sat','Sun'),net_sales_thb, day_of_week
+8.6,เวลา,Weekday Revenue,ยอดขายวันธรรมดา,วันธรรมดาเป็นอย่างไร,SUM(net_sales_thb) WHERE day_of_week NOT IN ('Sat','Sun'),net_sales_thb, day_of_week
+8.7,เวลา,Time Slot Performance,ยอดขายตามช่วงเวลา,ช่วงไหนขายดีสุด,SUM(net_sales_thb) GROUP BY time_slot,net_sales_thb, time_slot
+8.8,เวลา,Morning Peak Share,สัดส่วนยอดขายช่วงเช้า,ช่วงเช้าสำคัญแค่ไหน,SUM(Morning Peak) / Total × 100,net_sales_thb, time_slot
+8.9,เวลา,Hourly Revenue Distribution,การกระจายยอดขายรายชั่วโมง,ชั่วโมงไหนทำเงิน,SUM(net_sales_thb) GROUP BY hour,net_sales_thb, hour
+8.10,เวลา,Peak Hours Identification,ชั่วโมงยอดนิยม,ชั่วโมงที่มีคำสั่งซื้อมากสุด,COUNT(order_id) GROUP BY hour,order_id, hour
